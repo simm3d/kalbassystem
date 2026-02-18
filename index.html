@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MERCAZAP - Protótipo Interativo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+            max-height: 800px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .header-info h1 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .header-info p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #ECE5DD url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><text x="10" y="100" font-size="80" opacity="0.03">💬</text></svg>') repeat;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Messages */
+        .message {
+            max-width: 75%;
+            padding: 10px 15px;
+            border-radius: 8px;
+            word-wrap: break-word;
+            animation: slideIn 0.3s ease-out;
+            position: relative;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.bot {
+            background: white;
+            align-self: flex-start;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            border-bottom-left-radius: 0;
+        }
+
+        .message.user {
+            background: #DCF8C6;
+            align-self: flex-end;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            border-bottom-right-radius: 0;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #667781;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+            max-width: 75%;
+            align-self: flex-start;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .chat-button {
+            background: white;
+            border: 2px solid #25D366;
+            color: #25D366;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .chat-button:hover {
+            background: #25D366;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+        }
+
+        .chat-button:active {
+            transform: translateY(0);
+        }
+
+        /* Product List */
+        .product-list {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            max-width: 75%;
+            align-self: flex-start;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .product-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .product-item:last-child {
+            border-bottom: none;
+        }
+
+        .product-price {
+            color: #25D366;
+            font-weight: 600;
+        }
+
+        /* Input Area */
+        .input-area {
+            background: #F0F0F0;
+            padding: 15px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 15px;
+            outline: none;
+            background: white;
+        }
+
+        .send-button {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: none;
+            background: #25D366;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .send-button:hover {
+            background: #128C7E;
+            transform: scale(1.1);
+        }
+
+        /* Summary Box */
+        .summary-box {
+            background: #FFF8E1;
+            border: 2px solid #FFD54F;
+            padding: 15px;
+            border-radius: 8px;
+            max-width: 75%;
+            align-self: flex-start;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .summary-box h3 {
+            color: #F57C00;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .summary-item {
+            margin: 8px 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .summary-total {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 2px dashed #FFD54F;
+            font-weight: 700;
+            font-size: 16px;
+            color: #F57C00;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            max-width: 75px;
+            align-self: flex-start;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 5px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #90949C;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                opacity: 0.3;
+                transform: translateY(0);
+            }
+            30% {
+                opacity: 1;
+                transform: translateY(-10px);
+            }
+        }
+
+        /* Controls */
+        .controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            max-width: 250px;
+        }
+
+        .controls h3 {
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #667781;
+        }
+
+        .control-button {
+            width: 100%;
+            padding: 8px 15px;
+            margin: 5px 0;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .control-button:hover {
+            background: #5568d3;
+            transform: translateX(5px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .controls {
+                display: none;
+            }
+            
+            .container {
+                height: 100vh;
+                max-height: none;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-avatar">🛒</div>
+            <div class="header-info">
+                <h1>Supermercado Kalbas</h1>
+                <p>🤖 Bot automático • Online</p>
+            </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-area" id="chatArea">
+            <!-- Messages will be added here dynamically -->
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-area">
+            <input type="text" class="input-field" id="userInput" placeholder="Digite sua mensagem...">
+            <button class="send-button" onclick="sendUserMessage()">➤</button>
+        </div>
+    </div>
+
+    <!-- Controls Panel -->
+    <div class="controls">
+        <h3>🎮 Testar Fluxos</h3>
+        <button class="control-button" onclick="resetChat()">🔄 Reiniciar</button>
+        <button class="control-button" onclick="testFlowCardapio()">📋 Testar Cardápio</button>
+        <button class="control-button" onclick="testFlowPedido()">🛒 Testar Pedido</button>
+        <button class="control-button" onclick="testFlowOfertas()">🔥 Testar Ofertas</button>
+    </div>
+
+    <script>
+        // State Management
+        let chatState = {
+            currentFlow: 'menu',
+            pedido: {},
+            categoria: null
+        };
+
+        const chatArea = document.getElementById('chatArea');
+        const userInput = document.getElementById('userInput');
+
+        // Initial Message
+        function init() {
+            addBotMessage("Olá! 👋\n\nBem-vindo ao *Supermercado Kalbas*!\n\nAqui você faz suas compras pelo WhatsApp e recebe em até 60 minutos! 🛍️\n\nComo posso ajudar hoje?");
+            
+            setTimeout(() => {
+                addButtonGroup([
+                    { text: "🛒 Ver Cardápio", action: "cardapio" },
+                    { text: "📝 Fazer Pedido", action: "pedido" },
+                    { text: "🔥 Ofertas do Dia", action: "ofertas" },
+                    { text: "💬 Falar com Atendente", action: "atendente" }
+                ]);
+            }, 500);
+        }
+
+        // Add Messages
+        function addBotMessage(text) {
+            const message = document.createElement('div');
+            message.className = 'message bot';
+            message.innerHTML = text.replace(/\*(.*?)\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+            message.innerHTML += `<div class="message-time">${getCurrentTime()}</div>`;
+            chatArea.appendChild(message);
+            scrollToBottom();
+        }
+
+        function addUserMessage(text) {
+            const message = document.createElement('div');
+            message.className = 'message user';
+            message.textContent = text;
+            message.innerHTML += `<div class="message-time">${getCurrentTime()}</div>`;
+            chatArea.appendChild(message);
+            scrollToBottom();
+        }
+
+        function addButtonGroup(buttons) {
+            const group = document.createElement('div');
+            group.className = 'button-group';
+            
+            buttons.forEach(btn => {
+                const button = document.createElement('button');
+                button.className = 'chat-button';
+                button.innerHTML = btn.text;
+                button.onclick = () => handleButtonClick(btn.action);
+                group.appendChild(button);
+            });
+            
+            chatArea.appendChild(group);
+            scrollToBottom();
+        }
+
+        function addProductList(products) {
+            const list = document.createElement('div');
+            list.className = 'product-list';
+            
+            products.forEach(product => {
+                const item = document.createElement('div');
+                item.className = 'product-item';
+                item.innerHTML = `${product.name} - <span class="product-price">${product.price}</span>`;
+                list.appendChild(item);
+            });
+            
+            chatArea.appendChild(list);
+            scrollToBottom();
+        }
+
+        function addSummaryBox(data) {
+            const summary = document.createElement('div');
+            summary.className = 'summary-box';
+            
+            let html = '<h3>✅ PEDIDO CONFIRMADO!</h3>';
+            html += '<div class="summary-item">🛒 <strong>Pedido:</strong><br>' + data.pedido + '</div>';
+            html += '<div class="summary-item">📍 <strong>Endereço:</strong><br>' + data.endereco + '</div>';
+            html += '<div class="summary-item">💳 <strong>Pagamento:</strong> ' + data.pagamento + '</div>';
+            html += '<div class="summary-total">💰 TOTAL: ' + data.total + '</div>';
+            html += '<div class="summary-item">🚚 <strong>Entrega:</strong> 40-60 minutos</div>';
+            
+            summary.innerHTML = html;
+            chatArea.appendChild(summary);
+            scrollToBottom();
+        }
+
+        function showTyping() {
+            const typing = document.createElement('div');
+            typing.className = 'typing-indicator';
+            typing.id = 'typingIndicator';
+            typing.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+            chatArea.appendChild(typing);
+            scrollToBottom();
+        }
+
+        function hideTyping() {
+            const typing = document.getElementById('typingIndicator');
+            if (typing) typing.remove();
+        }
+
+        // Button Actions
+        function handleButtonClick(action) {
+            showTyping();
+            
+            setTimeout(() => {
+                hideTyping();
+                
+                switch(action) {
+                    case 'cardapio':
+                        showCardapio();
+                        break;
+                    case 'pedido':
+                        startPedido();
+                        break;
+                    case 'ofertas':
+                        showOfertas();
+                        break;
+                    case 'atendente':
+                        transferToHuman();
+                        break;
+                    case 'categoria_acougue':
+                        showCategoria('acougue');
+                        break;
+                    case 'categoria_hortifruti':
+                        showCategoria('hortifruti');
+                        break;
+                    case 'categoria_frios':
+                        showCategoria('frios');
+                        break;
+                    case 'categoria_voltar':
+                        showCardapio();
+                        break;
+                    case 'confirmar_pedido':
+                        confirmarPedido();
+                        break;
+                    case 'confirmar_endereco':
+                        solicitarPagamento();
+                        break;
+                    case 'pagamento_pix':
+                        finalizarPedido('PIX (5% desconto)');
+                        break;
+                    case 'pagamento_dinheiro':
+                        finalizarPedido('Dinheiro na entrega');
+                        break;
+                    case 'pagamento_debito':
+                        finalizarPedido('Cartão Débito na entrega');
+                        break;
+                    case 'pagamento_credito':
+                        finalizarPedido('Cartão Crédito na entrega');
+                        break;
+                    case 'novo_pedido':
+                        startPedido();
+                        break;
+                    case 'menu':
+                        init();
+                        break;
+                }
+            }, 1500);
+        }
+
+        // Flow Functions
+        function showCardapio() {
+            addBotMessage("📋 *NOSSO CARDÁPIO*\n\nEscolha uma categoria:");
+            
+            setTimeout(() => {
+                addButtonGroup([
+                    { text: "🥩 Açougue", action: "categoria_acougue" },
+                    { text: "🥬 Hortifruti", action: "categoria_hortifruti" },
+                    { text: "🥛 Frios & Laticínios", action: "categoria_frios" },
+                    { text: "⬅️ Voltar ao Menu", action: "menu" }
+                ]);
+            }, 300);
+        }
+
+        function showCategoria(categoria) {
+            const produtos = {
+                'acougue': [
+                    { name: "1. Picanha premium (kg)", price: "R$ 59,90" },
+                    { name: "2. Frango inteiro (kg)", price: "R$ 12,90" },
+                    { name: "3. Linguiça toscana (kg)", price: "R$ 18,90" },
+                    { name: "4. Costela bovina (kg)", price: "R$ 34,90" },
+                    { name: "5. Filé de frango (kg)", price: "R$ 19,90" }
+                ],
+                'hortifruti': [
+                    { name: "1. Tomate (kg)", price: "R$ 5,90" },
+                    { name: "2. Alface americana (unid)", price: "R$ 3,50" },
+                    { name: "3. Banana prata (kg)", price: "R$ 4,90" },
+                    { name: "4. Maçã argentina (kg)", price: "R$ 7,90" },
+                    { name: "5. Cebola (kg)", price: "R$ 4,50" }
+                ],
+                'frios': [
+                    { name: "1. Queijo mussarela (kg)", price: "R$ 39,90" },
+                    { name: "2. Presunto (kg)", price: "R$ 29,90" },
+                    { name: "3. Iogurte Danone (unid)", price: "R$ 2,99" },
+                    { name: "4. Leite integral 1L", price: "R$ 4,50" },
+                    { name: "5. Manteiga 500g", price: "R$ 18,90" }
+                ]
+            };
+            
+            const nomes = {
+                'acougue': '🥩 *AÇOUGUE*',
+                'hortifruti': '🥬 *HORTIFRUTI*',
+                'frios': '🥛 *FRIOS & LATICÍNIOS*'
+            };
+            
+            addBotMessage(nomes[categoria]);
+            
+            setTimeout(() => {
+                addProductList(produtos[categoria]);
+            }, 300);
+            
+            setTimeout(() => {
+                addBotMessage("💬 Quer fazer pedido?\nDigite *PEDIDO* para começar!\n\nOu escolha outra categoria ⬇️");
+                addButtonGroup([
+                    { text: "📝 Fazer Pedido", action: "pedido" },
+                    { text: "📋 Outras Categorias", action: "cardapio" },
+                    { text: "🏠 Menu Principal", action: "menu" }
+                ]);
+            }, 800);
+        }
+
+        function startPedido() {
+            chatState.currentFlow = 'pedido';
+            addBotMessage("🛒 *FAZER PEDIDO*\n\nÓtimo! Vamos montar seu pedido.\n\nPode me dizer o que você precisa!\n\n💡 *Exemplo:*\n\"2kg picanha, 1 alface, 3 iogurtes, 1 arroz 5kg\"\n\nOu digite *CARDAPIO* para ver os produtos disponíveis.");
+            
+            userInput.placeholder = "Digite seu pedido aqui...";
+            userInput.focus();
+        }
+
+        function confirmarPedido() {
+            const pedidoTexto = chatState.pedido.texto;
+            addBotMessage(`✅ Entendi! Seu pedido:\n\n${pedidoTexto}\n\n━━━━━━━━━━━━━━━━━━\n\nEstá correto?`);
+            
+            setTimeout(() => {
+                addButtonGroup([
+                    { text: "✅ Sim, está correto", action: "confirmar_endereco" },
+                    { text: "✏️ Corrigir pedido", action: "pedido" },
+                    { text: "❌ Cancelar", action: "menu" }
+                ]);
+            }, 300);
+        }
+
+        function solicitarEndereco() {
+            chatState.currentFlow = 'endereco';
+            addBotMessage("📍 *ENDEREÇO DE ENTREGA*\n\nPor favor, me envie seu endereço completo:\n\n• Rua e número\n• Bairro\n• Complemento (apto, bloco, etc.)\n• Ponto de referência\n\n💡 *Exemplo:*\nRua das Flores, 123, Apto 45\nCentro, Foz do Iguaçu\nPróximo ao Banco Itaú");
+            
+            userInput.placeholder = "Digite seu endereço...";
+            userInput.focus();
+        }
+
+        function solicitarPagamento() {
+            addBotMessage("💳 *FORMA DE PAGAMENTO*\n\nComo você prefere pagar?");
+            
+            setTimeout(() => {
+                addButtonGroup([
+                    { text: "📱 PIX (5% desconto)", action: "pagamento_pix" },
+                    { text: "💵 Dinheiro (na entrega)", action: "pagamento_dinheiro" },
+                    { text: "💳 Cartão Débito (na entrega)", action: "pagamento_debito" },
+                    { text: "💳 Cartão Crédito (na entrega)", action: "pagamento_credito" }
+                ]);
+            }, 300);
+        }
+
+        function finalizarPedido(pagamento) {
+            const data = {
+                pedido: chatState.pedido.texto || "2kg picanha, 1 alface, 3 iogurtes",
+                endereco: chatState.pedido.endereco || "Rua das Flores, 123 - Centro",
+                pagamento: pagamento,
+                total: pagamento.includes('PIX') ? "R$ 113,91" : "R$ 119,90"
+            };
+            
+            addSummaryBox(data);
+            
+            setTimeout(() => {
+                addBotMessage("Seu pedido já está sendo preparado! 📦\n\nQualquer dúvida, estou aqui! 😊");
+                
+                setTimeout(() => {
+                    addBotMessage("Precisa de mais alguma coisa?");
+                    addButtonGroup([
+                        { text: "🛒 Fazer Outro Pedido", action: "novo_pedido" },
+                        { text: "🏠 Voltar ao Menu", action: "menu" },
+                        { text: "👋 Finalizar Atendimento", action: "menu" }
+                    ]);
+                }, 1000);
+            }, 500);
+        }
+
+        function showOfertas() {
+            addBotMessage("🔥 *OFERTAS DE HOJE*\n\n━━━━━━━━━━━━━━━━━━\n\n🥩 *Picanha Premium*\nDe: ~~R$ 69,90~~ Por: *R$ 54,90/kg*\nEconomize R$ 15,00!\n\n🥬 *Kit Salada Completa*\nAlface + Tomate + Cebola + Cenoura\nPor apenas: *R$ 12,90*\n\n🥛 *Combo Café da Manhã*\nPão francês + Manteiga + Café\nPor: *R$ 18,90*\n\n🍺 *Cerveja Brahma 12 unidades*\nDe: R$ 35,90 Por: *R$ 29,90*\n\n━━━━━━━━━━━━━━━━━━\n\n⏰ *Válido até 21h ou enquanto durar o estoque!*\n\n🛒 Quer aproveitar?");
+            
+            setTimeout(() => {
+                addButtonGroup([
+                    { text: "📝 Fazer Pedido Agora", action: "pedido" },
+                    { text: "📋 Ver Cardápio Completo", action: "cardapio" },
+                    { text: "⬅️ Voltar ao Menu", action: "menu" }
+                ]);
+            }, 300);
+        }
+
+        function transferToHuman() {
+            addBotMessage("💬 Um momento...\n\nVou te transferir para um dos nossos atendentes humanos! 👨‍💼\n\nAguarde alguns instantes, por favor! 😊");
+            
+            setTimeout(() => {
+                addBotMessage("📞 Você será atendido em breve!\n\nNosso horário de atendimento humano:\n⏰ Segunda a Sábado: 8h às 22h\n⏰ Domingo: 8h às 20h\n\nFora desse horário, continue usando o bot automático! 🤖");
+            }, 2000);
+        }
+
+        // User Input Handler
+        function sendUserMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+            
+            addUserMessage(text);
+            userInput.value = '';
+            
+            showTyping();
+            
+            setTimeout(() => {
+                hideTyping();
+                processUserInput(text);
+            }, 1500);
+        }
+
+        function processUserInput(text) {
+            const lower = text.toLowerCase();
+            
+            if (chatState.currentFlow === 'pedido') {
+                chatState.pedido.texto = text;
+                chatState.currentFlow = 'confirmar';
+                confirmarPedido();
+            } else if (chatState.currentFlow === 'endereco') {
+                chatState.pedido.endereco = text;
+                chatState.currentFlow = 'pagamento';
+                addBotMessage(`✅ Endereço confirmado:\n\n${text}\n\n━━━━━━━━━━━━━━━━━━\n\nEstá correto?`);
+                setTimeout(() => {
+                    addButtonGroup([
+                        { text: "✅ Sim", action: "confirmar_endereco" },
+                        { text: "✏️ Corrigir endereço", action: "pedido" }
+                    ]);
+                }, 300);
+            } else if (lower.includes('pedido') || lower.includes('comprar')) {
+                startPedido();
+            } else if (lower.includes('cardapio') || lower.includes('produtos')) {
+                showCardapio();
+            } else if (lower.includes('oferta')) {
+                showOfertas();
+            } else if (lower.includes('ola') || lower.includes('oi')) {
+                init();
+            } else {
+                addBotMessage("Desculpe, não entendi. 😅\n\nPode escolher uma das opções abaixo:");
+                setTimeout(() => {
+                    addButtonGroup([
+                        { text: "🛒 Ver Cardápio", action: "cardapio" },
+                        { text: "📝 Fazer Pedido", action: "pedido" },
+                        { text: "🔥 Ofertas do Dia", action: "ofertas" }
+                    ]);
+                }, 300);
+            }
+        }
+
+        // Utility Functions
+        function getCurrentTime() {
+            const now = new Date();
+            return now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function scrollToBottom() {
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function resetChat() {
+            chatArea.innerHTML = '';
+            chatState = { currentFlow: 'menu', pedido: {}, categoria: null };
+            init();
+        }
+
+        // Test Functions
+        function testFlowCardapio() {
+            resetChat();
+            setTimeout(() => handleButtonClick('cardapio'), 1000);
+        }
+
+        function testFlowPedido() {
+            resetChat();
+            setTimeout(() => handleButtonClick('pedido'), 1000);
+        }
+
+        function testFlowOfertas() {
+            resetChat();
+            setTimeout(() => handleButtonClick('ofertas'), 1000);
+        }
+
+        // Enter key support
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendUserMessage();
+            }
+        });
+
+        // Initialize
+        window.onload = init;
+    </script>
+</body>
+</html>
